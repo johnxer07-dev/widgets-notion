@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Temporizador</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#191919;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:10px 4px;color:#d4d4d4;font-family:"Helvetica Neue",Arial,sans-serif}
+.p{display:flex;width:100%;max-width:260px;background:#0b0b0b;border-radius:10px;padding:4px;gap:4px}
+button{font:600 14px "Helvetica Neue",Arial,sans-serif;border:0;border-radius:7px;min-height:40px;cursor:pointer;color:#a3a3a3;background:none;flex:1;padding:0 6px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #d4d4d4;outline-offset:2px}
+.p button[aria-pressed=true]{background:#2f2f2f;color:#fff}
+.d{position:relative;width:min(88vw,240px);aspect-ratio:1}
+svg{width:100%;height:100%;transform:rotate(-90deg)}circle{fill:none;stroke-width:5}
+.a{stroke:#2a2a2a}.b{stroke:#e6e6e6;stroke-linecap:round}
+.n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#t{font:700 min(21vw,56px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;color:#e6e6e6;font-variant-numeric:tabular-nums}
+#s{font:italic min(6.6vw,14px) Georgia,serif;color:#a3a3a3}
+.k{display:flex;width:100%;max-width:260px;gap:8px}
+#go{background:#e6e6e6;color:#111;flex:2}#re{background:#252525;color:#d4d4d4}
+@media(max-width:190px){.k{flex-direction:column}.k button{flex:none!important;width:100%}.p button{font-size:12px;white-space:nowrap;padding:0}body{gap:16px}}</style></head><body>
+<div class="p"><button id="x" aria-pressed="true">25 min</button><button id="y" aria-pressed="false">50 min</button></div>
+<div class="d"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="a" cx="50" cy="50" r="46"/><circle class="b" id="c" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><div class="n"><div id="t">25:00</div><div id="s">Estudio</div></div></div>
+<div class="k"><button id="go">Empezar</button><button id="re">Reiniciar</button></div>
+<script>
+var $=function(i){return document.getElementById(i)},min=25,rest=false,total=1500,left=1500,end=0,ac=null;
+function draw(){var s=Math.ceil(left),p=function(n){return String(n).padStart(2,"0")};$("t").textContent=p(Math.floor(s/60))+":"+p(s%60);$("c").setAttribute("stroke-dashoffset",100-100*left/total);$("s").textContent=rest?"Descanso":"Estudio";$("go").textContent=end?"Pausar":left<total?"Seguir":"Empezar"}
+function set(r){rest=r;end=0;total=left=(r?min/5:min)*60;draw()}
+function pick(m){min=m;$("x").setAttribute("aria-pressed",m===25);$("y").setAttribute("aria-pressed",m===50);set(false)}
+function beep(){if(!ac)return;[0,.35,.7].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=660;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)})}
+$("x").onclick=function(){pick(25)};$("y").onclick=function(){pick(50)};$("re").onclick=function(){set(false)};
+$("go").onclick=function(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+if(end){left=Math.max(0,(end-Date.now())/1000);end=0}else end=Date.now()+left*1000;draw()};
+setInterval(function(){if(!end)return;left=Math.max(0,(end-Date.now())/1000);if(left<=0){beep();set(!rest)}else draw()},250);draw()
+</script></body></html>
