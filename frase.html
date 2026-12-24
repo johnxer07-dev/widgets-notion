@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Frase del día</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#191919;overflow:hidden}
+body{display:flex}
+figure{margin:0;width:100%;height:100%;background:#2a2a2a;border-left:3px solid #e6e6e6;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-family:Georgia,"Times New Roman",serif;color:#e6e6e6}
+blockquote{margin:0;font-style:italic;line-height:1.45;font-size:17px;text-wrap:pretty}
+figcaption{font-size:13px;line-height:1.35;color:#a3a3a3}
+figcaption b{display:block;color:#d4d4d4;font-weight:400}
+</style></head><body><figure><blockquote id="q"></blockquote><figcaption id="k"><b id="a"></b><span id="o"></span></figcaption></figure><script>
+var F=[
+["La mente no necesita llenarse como un vaso, sino encenderse como la leña.","Plutarco","Sobre cómo se debe escuchar"],
+["Los hombres, mientras enseñan, aprenden.","Séneca","Cartas a Lucilio"],
+["La gota de agua perfora la piedra.","Ovidio","Pónticas"],
+["Aprender sin pensar es inútil; pensar sin aprender es peligroso.","Confucio","Analectas"],
+["Lo que hay que aprender para poder hacerlo, lo aprendemos haciéndolo.","Aristóteles","Ética a Nicómaco"],
+["No nos falta valor porque las cosas sean difíciles; son difíciles porque nos falta valor.","Séneca","Cartas a Lucilio"],
+["Nada grande se crea de repente.","Epicteto","Disertaciones"],
+["El que lee mucho y anda mucho, ve mucho y sabe mucho.","Cervantes","Don Quijote de la Mancha"],
+["El obstáculo en el camino se convierte en camino.","Marco Aurelio","Meditaciones"],
+["Quien ha empezado ya tiene hecha la mitad. Atrévete a saber: empieza.","Horacio","Epístolas"],
+["Si no sabes a qué puerto vas, ningún viento es bueno.","Séneca","Cartas a Lucilio"],
+["El azar solo favorece a las mentes preparadas.","Louis Pasteur","Discurso en Lille, 1854"],
+["Conocer a los demás es inteligencia; conocerse a uno mismo es sabiduría.","Lao Tse","Tao Te Ching"],
+["Todo hábito se fortalece con los actos que le corresponden.","Epicteto","Disertaciones"],
+["Quien está en todas partes no está en ninguna.","Séneca","Cartas a Lucilio"],
+["Pueden porque creen que pueden.","Virgilio","Eneida"],
+["Si he visto más lejos, es por estar sobre hombros de gigantes.","Isaac Newton","Carta a Robert Hooke, 1676"],
+["Saber lo que se sabe y reconocer lo que no se sabe: eso es saber.","Confucio","Analectas"],
+["No tenemos poco tiempo, sino que perdemos mucho.","Séneca","Sobre la brevedad de la vida"],
+["El alma se tiñe del color de sus pensamientos.","Marco Aurelio","Meditaciones"],
+["La vida nada dio a los mortales sin gran esfuerzo.","Horacio","Sátiras"],
+["Todos los seres humanos desean, por naturaleza, saber.","Aristóteles","Metafísica"],
+["El trabajo constante todo lo vence.","Virgilio","Geórgicas"],
+["El camino es largo con preceptos; breve y eficaz con ejemplos.","Séneca","Cartas a Lucilio"],
+["Si alguien me muestra que me equivoco, cambiaré con gusto, porque busco la verdad.","Marco Aurelio","Meditaciones"],
+["Cuando camino con otras dos personas, siempre encuentro de quién aprender.","Confucio","Analectas"],
+["La vida es breve; el arte, largo.","Hipócrates","Aforismos"],
+["Ten el valor de usar tu propia inteligencia.","Immanuel Kant","¿Qué es la Ilustración?"],
+["La fortuna ayuda a los audaces.","Virgilio","Eneida"],
+["No vivas como si te quedaran diez mil años.","Marco Aurelio","Meditaciones"]
+];
+var $=function(i){return document.getElementById(i)},last=-1;
+function fit(){var q=$("q"),k=$("k"),s=17;q.style.fontSize=s+"px";while(q.offsetHeight+k.offsetHeight+30>innerHeight&&s>10){s-=.5;q.style.fontSize=s+"px"}}
+function show(){var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%F.length;if(n===last)return;last=n;var x=F[n];$("q").textContent="«"+x[0]+"»";$("a").textContent=x[1];$("o").textContent=x[2];fit()}
+show();setInterval(show,60000);addEventListener("resize",fit);document.addEventListener("visibilitychange",show);
+</script></body></html>
