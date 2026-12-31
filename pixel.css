@@ -1,7 +1,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#191919;overflow:hidden}
 body{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--tx);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.w{height:100%;max-width:440px;margin:0 auto;background:var(--bg);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.w{height:100%;max-width:min(440px,102.5vh);margin:0 auto;background:var(--bg);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 canvas{display:block;width:100%;image-rendering:pixelated;touch-action:manipulation}
 .p{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;padding:8px 12px 11px}
 .f{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -14,3 +14,5 @@ button[aria-pressed=true],.on{background:var(--ac)!important;color:var(--at)!imp
 input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .r{position:relative}.r:focus-within{outline:2px solid var(--ac);outline-offset:1px;border-radius:4px}
 @media(max-width:215px){.p{padding:7px 8px 9px;gap:5px}button,a.b{font-size:11.5px;padding:0 4px;min-height:32px}.t{font-size:12.5px}.s{font-size:11px}.nx{display:none!important}}
+
+@media(min-aspect-ratio:106/100){html,body{background:var(--bg)}.w{border-radius:0}}
