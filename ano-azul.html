@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mi año</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="pixel.css"><style>:root{--bg:#0e1a2e;--tx:#eef6ff;--sf:#9db5d4;--bt:#1b304e;--bh:#264468;--ac:#4cc9f0;--at:#04202e}#n{width:98px;flex:none}.p>.f{justify-content:flex-start;gap:12px}@media(max-width:215px){.p>.f{flex-direction:column;align-items:flex-start;gap:6px}#n{width:92px}}</style></head><body><main class="w">
+<canvas id="c" role="img" aria-label="Los días del año, un píxel por día, agrupados por mes; brillan los que quedan" style="touch-action:none;cursor:pointer"></canvas>
+<div class="p"><div class="f"><canvas id="n" role="img"></canvas><div><div class="t" id="q"></div><div class="s" id="d"></div></div></div>
+<div class="g"><button id="a">Hoy</button><button id="v">Ver pasar</button></div></div></main><script src="pixel.js"></script><script>
+{
+const COL=['#4f7dff','#3f8bff','#2f9bfa','#26adf0','#22bfe0','#25cfcb','#3fd9ae','#74df93','#aedd78','#dcd566','#ffc455','#ff9f3f'].map(rgb),FO=rgb('#0e1a2e');
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIA=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const P=new Pantalla($('#c'),148,96,'#0e1a2e',0),N=new Pantalla($('#n'),24,7,'#0e1a2e',.1);
+let C=[],an,sel=null,ondas=[],corte=null,entra=performance.now()/1000;
+const ord=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5);
+const L3={A:'.#.#.#####.##.#',B:'##.#.###.#.###.',C:'.###..#..#...##',D:'##.#.##.##.###.',E:'####..##.#..###',F:'####..##.#..#..',G:'.###..#.##.#.##',I:'###.#..#..#.###',J:'..#..#..##.#.#.',L:'#..#..#..#..###',O:'.#.#.##.##.#.#.',P:'##.#.###.#..#..',R:'##.#.###.#.##.#',S:'.###...#...###.',T:'###.#..#..#..#.',U:'#.##.##.##.####',V:'#.##.##.##.#.#.',Y:'#.##.#.#..#..#.',N:'#..###.##.###..##..#',M:'#...###.###.#.##...##...#'};
+const rot=(t,x,y,c)=>{for(const l of t){const g=L3[l],w=g.length/5;for(let i=0;i<g.length;i++)if(g[i]==='#')P.set(x+i%w,y+Math.floor(i/w),c);x+=w+1}};
+/* cada mes es un bloque de 7 por fila que empieza en el día 1; cada día mide 3 píxeles */
+function arma(){an=ahora().getFullYear();C=[];let i=0;for(let m=0;m<12;m++){const n=new Date(an,m+1,0).getDate();for(let d=1;d<=n;d++)C.push({i:i++,m,d,x:7+(m%4)*36+((d-1)%7)*4,y:11+Math.floor(m/4)*30+Math.floor((d-1)/7)*4})}}
+const hoy=()=>ord(ahora()),total=()=>C.length;
+const NC=MES.map(m=>m.slice(0,3)),corta=k=>DIA[new Date(an,k.m,k.d).getDay()].slice(0,3).toLowerCase()+' '+k.d+' de '+MES[k.m];
+const resto=()=>{const a=ahora(),i=new Date(an,0,1),f=new Date(an+1,0,1);return corte!==null?1-corte/total():(f-a)/(f-i)};
+function textos(){const h=hoy(),n=total()-h;
+  if(corte!==null){const k=C[Math.min(total()-1,Math.floor(corte))];$('#q').textContent='te queda de '+an;$('#d').textContent='Así pasa '+MES[k.m]}
+  else if(sel===null){$('#q').textContent='te queda de '+an;$('#d').textContent=n===1?'Hoy es el último día':n===total()?'Brillan los '+n+' días que tienes':'Brillan los '+n+' que quedan'}
+  else{const k=C[sel],r=sel-h;$('#q').textContent=r===0?'es hoy':(Math.abs(r)===1?'día ':'días ')+(r>0?'para llegar al':'pasaron desde el');$('#d').textContent=corta(k)}
+  $('#a').setAttribute('aria-pressed',sel===null&&corte===null);numero()}
+function numero(){const r=sel===null?0:Math.abs(sel-hoy()),t=sel===null?Math.min(100,Math.ceil(resto()*100-1e-9))+'%':String(r===0?C[sel].d:r),c=sel!==null?COL[C[sel].m]:COL[Math.min(11,Math.floor((1-resto())*12))];N.todo(()=>FO);N.texto(t,0,0,mix(c,[255,255,255],.3));N.pinta();$('#n').setAttribute('aria-label',t);$('#n').nextElementSibling.style.marginLeft=innerWidth>215?-(24-ancho(t))*98/24+'px':'0'}
+N.ver=()=>C.length&&numero();
+function dibuja(s,dt){
+  if(corte!==null){corte+=dt*95;if(corte>=total()){corte=null;ondas.push({x:74,y:48,t:s,f:1})}textos();numero()}
+  const h=Math.floor(corte!==null?corte:hoy()),ent=(s-entra)*130,mh=C[Math.min(h,total()-1)].m;P.todo(()=>FO);ondas=ondas.filter(o=>s-o.t<2);
+  for(let m=0;m<12;m++)rot(NC[m].toUpperCase(),7+(m%4)*36,4+Math.floor(m/4)*30,m===mh?[255,255,255]:mix(FO,COL[m],m<mh?.45:.85));
+  for(const k of C){const c=COL[k.m];let q=k.x+k.y>ent&&!quieto?0:k.i<h?.2:.86+(quieto?0:.1*Math.sin(s*1.1+k.x*.12-k.y*.17)),o=mix(FO,c,q);
+    if(k.i===h){o=mix(c,[255,255,255],quieto?1:.7+.3*Math.sin(s*4));for(let u=-1;u<4;u++)for(let v=-1;v<4;v++)if(u<0||v<0||u>2||v>2)P.set(k.x+u,k.y+v,[255,255,255],quieto?.5:.35+.25*Math.sin(s*4))}
+    for(const w of ondas){const r=Math.hypot(k.x-w.x,k.y-w.y),e=1-Math.abs(r-(s-w.t)*68)/9;if(e>0)o=mix(o,[255,255,255],e*.75*(1-(s-w.t)/2))}
+    if(sel===k.i){o=[255,255,255];for(let u=-1;u<4;u++)for(let v=-1;v<4;v++)P.set(k.x+u,k.y+v,c)}
+    for(let u=0;u<3;u++)for(let v=0;v<3;v++)P.set(k.x+u,k.y+v,u===2||v===2?mix(o,FO,.16):o)}
+  P.pinta()}
+let ab=false;const toca=e=>{const[x,y]=punto($('#c'),e,P);let m=null,dm=9;for(const k of C){const d=Math.hypot(k.x+1.5-x,k.y+1.5-y);if(d<dm){dm=d;m=k}}if(m&&m.i!==sel){corte=null;sel=m.i;textos();return m}};
+$('#c').onpointerdown=e=>{ab=true;try{$('#c').setPointerCapture(e.pointerId)}catch(_){}toca(e);const k=C[sel];if(k)ondas.push({x:k.x,y:k.y,t:performance.now()/1000})};$('#c').onpointermove=e=>{if(ab)toca(e)};onpointerup=onpointercancel=()=>ab=false;
+$('#a').onclick=()=>{sel=null;corte=null;const k=C[hoy()];ondas.push({x:k.x,y:k.y,t:performance.now()/1000});textos();numero()};
+$('#v').onclick=()=>{sel=null;if(quieto)return;corte=0;textos()};
+window.alCambiar=()=>{arma();sel=null;corte=null;entra=performance.now()/1000;textos();numero()};
+addEventListener('resize',()=>numero());arma();textos();numero();let u=hoy();setInterval(()=>{numero();if(hoy()!==u){u=hoy();if(ahora().getFullYear()!==an)arma();textos()}},6e4);anima(dibuja);
+}
+</script></body></html>
