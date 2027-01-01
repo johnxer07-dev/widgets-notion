@@ -1,0 +1,83 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Clima</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="pixel.css"><style>:root{--bg:#10253f;--tx:#f3f1ff;--sf:#a5bfdb;--bt:#1d3b5c;--bh:#2a5078;--ac:#ffb547;--at:#2e1a02}</style></head><body><main class="w">
+<canvas id="c" role="img" aria-label="Ciudad en pixel art con el clima de la hora elegida"></canvas>
+<div class="p"><div><div class="t" id="q">Cargando el clima</div><div class="s" id="d"></div></div>
+<div class="r"><canvas id="h" aria-hidden="true"></canvas><input type="range" id="i" min="0" max="23" value="0" aria-label="Hora del día"></div>
+<div class="g" id="g"></div></div></main><script src="pixel.js"></script><script>
+{
+/* Copia de respaldo: pronóstico real del 31/12/2026, por si no hay internet */
+const RES={dia:'2026-12-31',t:[7,6,6,6,6,6,6,7,9,12,12,15,17,14,15,16,14,14,13,12,10,9,8,8,8,8,8,8,8,8,8,8,9,10,11,13,14,15,12,14,13,12,13,11,10,10,9,9,9,8,8,7,7,7,7,7,9,10,12,13,14,15,16,16,15,14,13,10,9,9,8,9],p:[0,0,0,0,0,0,0,0,0,24,58,84,95,98,100,100,100,100,97,92,88,85,83,80,76,71,67,65,64,63,60,56,57,65,77,86,91,93,94,93,91,88,85,80,75,67,58,53,56,64,67,63,54,45,33,19,14,24,43,59,69,77,84,90,95,98,98,95,90,81,70,61],c:[45,45,45,45,45,45,45,45,1,2,51,51,1,80,55,51,53,55,51,51,51,53,51,51,3,51,53,55,80,80,80,53,51,51,51,51,51,51,95,80,53,55,51,3,3,3,3,51,51,51,51,3,2,1,51,3,3,1,51,51,1,2,1,2,3,51,51,51,53,53,51,51]};
+let D=RES,dia=0,hora=ahora().getHours(),auto=true;
+const P=new Pantalla($('#c'),148,80,'#0d0a12',0),B=new Pantalla($('#h'),72,9,'#10253f');
+const CIELO=[[0,'#06162e','#17597f'],[5,'#0c2850','#3a78a8'],[6.3,'#2d5aa8','#f5bb8c'],[8,'#4f7fe0','#bcd8f8'],[12,'#3f82ea','#b4dcfa'],[16.5,'#5474dc','#f2d4b2'],[18.4,'#1f4a8c','#f2a366'],[19.5,'#0d2c55','#2f7ca6'],[21,'#081c3a','#1a658f'],[24,'#06162e','#17597f']].map(a=>[a[0],rgb(a[1]),rgb(a[2])]);
+const cielo=h=>{let i=0;while(i<CIELO.length-2&&CIELO[i+1][0]<=h)i++;const a=CIELO[i],b=CIELO[i+1],t=lim((h-a[0])/(b[0]-a[0]));return[mix(a[1],b[1],t),mix(a[2],b[2],t)]};
+const W=148,H=80,OSC=rgb('#0c0f2c'),LUZ=['#ffd777','#ffc65c','#ffe9a8','#ffb84d','#8ff0ec'].map(rgb);
+/* La ciudad en siluetas, de atrás hacia adelante: x, ancho, alto, remate */
+const CAPAS=[
+ [[0,9,27,0],[9,7,20,0],[16,11,24,1],[27,8,18,0],[35,10,29,2],[45,9,22,0],[54,8,33,0],[62,11,27,1],[73,7,38,3],[80,10,31,0],[90,9,44,2],[99,8,35,0],[107,10,40,1],[117,9,48,3],[126,9,36,0],[135,13,42,1]],
+ [[4,13,19,1],[20,10,25,0],[33,14,16,0],[49,11,30,2],[63,13,21,0],[78,12,35,1],[93,10,26,0],[105,15,55,4],[122,11,31,0],[135,14,37,3]],
+ [[-3,15,14,0],[12,17,9,5],[29,13,20,1],[42,18,12,0],[60,12,23,5],[72,17,14,0],[89,14,18,1],[103,19,11,0],[122,13,21,5],[135,16,13,0]]];
+const CIU=new Array(W*H);const pon=(x,y,o)=>{if(x>=0&&x<W&&y>=0&&y<H)CIU[y*W+x]=o};
+CAPAS.forEach((fila,c)=>fila.forEach(([x,w,h,r],n)=>{const id=c*4000+n*313,y0=H-h,ev=azar(id+5);
+  for(let y=y0;y<H;y++)for(let i=0;i<w;i++){const j=y-y0;let v=0;
+    if(c===0){if(i>1&&i<w-1&&i%2===0&&j>2&&j%3===0)v=id+i*7+j*3}
+    else if(i>1&&i<w-2&&j>2){const px=ev<.5?3:2,py=ev<.3?3:4;if((i-2)%px===0&&(j-3)%py<(py===4?2:1))v=id+i*7+Math.floor((j-3)/py)*29}
+    pon(x+i,y,{c,m:j===0?.5:i===0?.3:i===w-1?-.35:c===2&&j===2?-.3:0,v})}
+  const so=(i,j,m=0,k)=>pon(x+i,y0-j,{c,m,...k}),me=w>>1;
+  if(r===1)for(let j=1;j<4;j++)for(let i=2;i<w-2;i++)so(i,j,j===3?.5:i===2?.3:0);
+  if(r===2){for(let j=1;j<3;j++)for(let i=me-2;i<=me+1;i++)so(i,j,j===2?.4:0);for(let j=3;j<10;j++)so(me,j);so(me,10,0,{r:n+c+1})}
+  if(r===3)for(let j=1;j<=w/2;j++)for(let i=j;i<w-j;i++)so(i,j,i===j?.45:0);
+  if(r===4){for(let j=1;j<4;j++)for(let i=2;i<w-2;i++)so(i,j,i===2?.35:j===3?.5:0);for(let j=4;j<7;j++)for(let i=4;i<w-4;i++)so(i,j,i===4?.35:j===6?.5:0);for(let j=7;j<10;j++)for(let i=6;i<w-6;i++)so(i,j,.2);for(let j=10;j<16;j++)so(me,j,.1);so(me,16,0,{r:3})}
+  if(r===5){for(let i=2;i<6;i++)for(let j=2;j<6;j++)so(i,j,j===5?.5:i===2?.3:0);so(2,1);so(5,1);for(let j=1;j<8;j++)so(w-4,j);so(w-5,6);so(w-3,6);so(w-4,8,0,{r:n+2})}
+}));
+/* letreros de neón: x, y, ancho, alto, color (signos inventados) */
+[[52,57,5,15,0],[111,40,4,17,1],[82,52,5,13,2]].forEach(([x,y,w,h,k],n)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const bo=i===0||i===w-1||j===0||j===h-1;pon(x+i,y+j,{c:1,m:-.5,n:bo?1:j%4&&azar(n*57+i*5+j*11)>.42?2:0,k,p:Math.floor(j/4)})}});
+for(let j=0;j<6;j++)for(let i=0;i<13;i++)pon(105-0+i,H-16-0-j+3,{c:2,m:-.5,n:(i===0||i===12||j===0||j===5)?1:(i*7+j*3)%5<2?2:0,k:0,p:i>>2});
+const NEO=['#6fe9f2','#4fa8ff','#ffb14d'].map(rgb);
+/* tono de cada capa según la hora: atrás, medio, adelante */
+const TONO=[[0,'#2a4c7c','#173259','#091730'],[5,'#37568c','#1c3563','#0c1936'],[6.4,'#6b8ec4','#345a8f','#172d55'],[8.5,'#7fa0de','#4a69b8','#26397d'],[13,'#7ea6e6','#4870c2','#243f8a'],[16.5,'#7f9fd6','#4767a8','#223f70'],[18.4,'#6a78b0','#2f4c8a','#14264f'],[19.6,'#3a5892','#1d3766','#0c1936'],[21.5,'#2a4c7c','#173259','#091730'],[24,'#2a4c7c','#173259','#091730']].map(a=>[a[0],...a.slice(1).map(rgb)]);
+const tonos=h=>{let i=0;while(i<TONO.length-2&&TONO[i+1][0]<=h)i++;const a=TONO[i],b=TONO[i+1],t=lim((h-a[0])/(b[0]-a[0]));return[1,2,3].map(j=>mix(a[j],b[j],t))};
+const nubosidad=c=>c<=1?.12:c===2?.4:c===3?.75:c>=45?1:.2,lluvia=c=>c>=80||[55,63,65].includes(c)?1:c>=51&&c<70?.5:0,tormenta=c=>c>=95,nieve=c=>(c>=71&&c<=77)||c===85||c===86,niebla=c=>c===45||c===48;
+const nombre=c=>tormenta(c)?'Tormenta':nieve(c)?'Nieve':niebla(c)?'Niebla':c>=80?'Chubascos':c>=61?'Lluvia':c>=51?'Llovizna':c===3?'Nublado':c===2?'Algo de nubes':'Despejado';
+let nub=0,ho=hora,rayo=0,vr=[];
+function nube(cx,cy,e,luz,som){const G=[[-6,1,3],[-2,-1,4],[3,-.5,4.2],[7,1.2,2.8]];for(let y=-12;y<=8;y++)for(let x=-24;x<=24;x++){let dentro=0;for(const g of G)if(((x-g[0]*e)**2)+((y-g[1]*e)**2)*1.5<(g[2]*e)**2)dentro=1;if(dentro&&y<=2.4*e)P.set(cx+x,cy+y,mix(luz,som,trama(x+20,y+20,(y+4*e)/(7*e),4)))}}
+function dibuja(s,dt){
+  const c=D.c[dia*24+hora]??3,T=D.t[dia*24+hora],obj=nubosidad(c);nub+=(obj-nub)*Math.min(1,dt*4+(dt?0:1));
+  let df=hora+.4-ho;if(df>12)df-=24;if(df<-12)df+=24;ho=(ho+df*Math.min(1,dt*6+(dt?0:1))+24)%24;
+  const sol=lim(Math.min((ho-5.4)/1.6,(19.2-ho)/1.6)),no=1-sol,L=lluvia(c),gris=mix(rgb('#1b2e45'),rgb('#8fa7ba'),sol);let[a,b]=cielo(ho);a=mix(a,gris,nub*.62);b=mix(b,mix(gris,b,.45),nub*.75);
+  if(tormenta(c)&&!quieto&&Math.random()<dt*.35){rayo=1;let x=70+Math.random()*66,y=12;vr=[[x,y]];while(y<48){x+=Math.random()*8-4;y+=2+Math.random()*4;vr.push([x,y])}}rayo=Math.max(0,rayo-dt*3.2);
+  P.todo((x,y)=>{const k=mix(a,b,trama(x,y,y/62,9));return rayo>.4?mix(k,[235,225,255],rayo*.45):k});
+  if(sol<.6)for(let i=0;i<90;i++)P.set(azar(i)*W,azar(i+50)*46,i%9?[190,200,255]:[255,255,255],(1-sol/.6)*(1-nub*.8)*(.3+.7*Math.abs(Math.sin(s*1.1+i*2))));
+  const astro=(p,r,c1,c2,luna)=>{const X=74+p*62,Y=54-Math.sin(p*Math.PI)*40;for(let y=-r-8;y<=r+8;y++)for(let x=-r-8;x<=r+8;x++){const q=Math.hypot(x,y);if(q<=r+.2){if(luna&&Math.hypot(x+4,y+1)<=r)continue;P.set(X+x,Y+y,q<r-1.8?c1:c2)}else if(q<r+8)P.set(X+x,Y+y,c2,Math.round((1-(q-r)/8)*4)/4*.24*(1-nub*.7))}};
+  if(ho>5.6&&ho<19)astro((ho-5.6)/13.4,8,rgb('#fff3c4'),rgb('#ffc56e'));else astro(((ho+5)%24)/11,7,rgb('#f4efff'),rgb('#cfc3ee'),true);
+  /* franjas de nubes finas en el horizonte */
+  const fr=mix(rgb('#3f8fc4'),rgb('#e6f3ff'),sol);for(let i=0;i<13;i++){const y=22+azar(i+3)*30,l=12+azar(i+9)*26,x=((azar(i+17)*190+s*(quieto?0:.5+azar(i)))%190)-30;for(let q=0;q<l;q++){P.set(x+q,y,fr,.42);if(q>3&&q<l-5)P.set(x+q,y-1,fr,.26);if(q>6&&q<l-3&&(q+i)%2)P.set(x+q,y+1,fr,.24)}}
+  const N=Math.round(nub*8),cl=mix(mix(rgb('#3d6690'),rgb('#ffffff'),sol),mix(rgb('#41668c'),rgb('#a3b6cc'),sol),L*.8),cs=mix(mix(rgb('#1c3e63'),rgb('#b9c4ee'),sol),mix(rgb('#1f3c5e'),rgb('#6b859f'),sol),L*.8);
+  for(let i=0;i<N;i++){const v=.6+azar(i+3)*1.1,x=((azar(i+7)*196+s*v*(quieto?0:3))%200)-24;nube(x,8+azar(i+21)*20,1.35+azar(i+31)*.75,cl,cs)}
+  if(rayo>.15)for(let i=1;i<vr.length;i++)P.linea(...vr[i-1],...vr[i],[255,246,190],rayo);
+  /* siluetas, ventanas y neón */
+  const TN=tonos(ho).map((k,i)=>mix(k,gris,nub*(.26-.08*i))),luzN=lim((.95-sol)/.6),hh=Math.floor(s/5),tarde_=ho>23||ho<5.2;
+  for(let y=14;y<H;y++)for(let x=0;x<W;x++){const e=CIU[y*W+x];if(!e)continue;const ba=TN[e.c];let k=e.m>0?mix(ba,e.c?TN[e.c-1]:b,e.m):e.m<0?mix(ba,OSC,-e.m*.8):ba;
+    /* bruma tramada al pie de las capas de atrás */
+    if(e.c<2)k=mix(k,e.c?TN[0]:b,trama(x,y,lim((y-(e.c?50:42))/38)*.5,5)*.7);
+    if(e.v){const z=azar(e.v*1.7),on=z>(e.c===0?.72:tarde_?.66:.46)&&azar(e.v+(z>.92?hh:0))>.1;if(on)k=mix(k,LUZ[Math.floor(azar(e.v*3.3)*4.35)],e.c===0?.16+.42*luzN:.3+.68*luzN);else k=mix(k,OSC,e.c===0?.08:.22)}
+    if(e.r)k=mix(k,[255,72,84],quieto?.8:Math.sin(s*2.6+e.r*2)>0?1:.15);
+    if(e.n){const t=NEO[e.k],pa=quieto?1:Math.floor(s*1.5+e.p)%6?1:.45;k=mix(k,e.n===2?mix(t,[255,255,255],.25):t,(e.n===2?.9*pa:.42)*(.5+.5*luzN))}
+    P.set(x,y,rayo>.4?mix(k,[200,195,255],rayo*.25):k)}
+  if(L)for(let i=0;i<L*130;i++){const v=66+azar(i)*34,y=((azar(i+4)*84+(quieto?0:s*v))%88)-5,x=azar(i+8)*170-y*.28;P.set(x,y,rgb('#cfe4ff'),.72);P.set(x+.3,y-1,rgb('#9fc0f5'),.5);P.set(x+.6,y-2,rgb('#9fc0f5'),.36);P.set(x+.9,y-3,rgb('#9fc0f5'),.22)}
+  if(nieve(c))for(let i=0;i<110;i++){const y=(azar(i+4)*80+s*(9+azar(i)*9))%80;P.set(azar(i+8)*W+Math.sin(s+i)*2,y,[255,255,255],.9)}
+  if(niebla(c))for(let y=20;y<H;y++)for(let x=0;x<W;x++){const f=Math.sin(x*.06+y*.38+s*.5)+Math.sin(x*.026-s*.3+y*.5);if(f>.2)P.set(x,y,mix(rgb('#5a567f'),rgb('#dfe2f5'),sol),.42)}
+  P.texto(T+'°',6,6,[255,255,255],4,mix(a,OSC,.75));P.pinta();
+}
+function barras(){const t=D.t.slice(dia*24,dia*24+24),mn=Math.min(...t)-1,mx=Math.max(...t);B.todo(()=>rgb('#10253f'));for(let i=0;i<24;i++){const al=Math.round(3+(t[i]-mn)/(mx-mn||1)*6),pr=D.p[dia*24+i],k=mix(rgb('#4f9bff'),rgb('#ffb547'),(t[i]-mn)/(mx-mn||1));for(let y=0;y<al;y++)for(let x=0;x<2;x++)B.set(i*3+x,8-y,i===hora?[255,255,255]:mix(k,rgb('#10253f'),pr>50?.12:.5))}B.pinta()}
+const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function textos(){const k=dia*24,c=D.c[k+hora],p=D.p.slice(k,k+24),des=dia?6:Math.max(6,ahora().getHours()),ini=p.findIndex((v,i)=>i>=des&&i<=22&&v>=50),mn=Math.min(...D.t.slice(k+6,k+22));
+  $('#q').textContent=ini>=0?(ini<=des?'Lleva paraguas':'Lleva paraguas desde las '+ini+':00'):mn<=4?'Abrígate bien':'Sin paraguas';
+  $('#d').textContent=hora+':00 · '+(c<3&&p[hora]>=60?'cielo variable':nombre(c).toLowerCase())+' · '+p[hora]+' % de lluvia';$('#i').value=hora;$('#i').setAttribute('aria-valuetext',hora+':00, '+D.t[k+hora]+' grados, '+nombre(c));
+  [...$('#g').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===dia));barras()}
+function botones(){const h=new Date(D.dia+'T12:00');$('#g').innerHTML='';for(let i=0;i<Math.min(3,D.t.length/24);i++){const b=document.createElement('button'),d=new Date(h);d.setDate(h.getDate()+i);b.textContent=i?DS[d.getDay()]:'Hoy';b.onclick=()=>{dia=i;auto=!i;hora=i?12:ahora().getHours();textos()};$('#g').append(b)}}
+$('#i').oninput=e=>{hora=+e.target.value;auto=false;textos()};B.ver=barras;
+const trae=()=>fetch('https://api.open-meteo.com/v1/forecast?latitude=-16.5&longitude=-68.15&hourly=temperature_2m,precipitation_probability,weather_code&timezone=America%2FLa_Paz&forecast_days=3').then(r=>r.json()).then(j=>{D={dia:j.hourly.time[0].slice(0,10),t:j.hourly.temperature_2m.map(Math.round),p:j.hourly.precipitation_probability,c:j.hourly.weather_code};botones();textos()}).catch(()=>{});
+botones();textos();trae();setInterval(trae,18e5);setInterval(()=>{if(auto&&!dia&&hora!==ahora().getHours()){hora=ahora().getHours();textos()}},3e4);
+anima(dibuja);
+}
+</script></body></html>
