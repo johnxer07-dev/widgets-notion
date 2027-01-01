@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mi música</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="pixel.css"><style>:root{--bg:#0d2138;--tx:#eafaff;--sf:#8fb9d6;--bt:#1b3856;--bh:#264b70;--ac:#3f8cff;--at:#04142e}
+.v{flex:none!important;width:26px;height:26px;min-height:26px;border-radius:8px;padding:0;border:2px solid transparent}.v[aria-pressed=true]{border-color:#fff}#sp{background:#2fd07a;color:#04210f}#sp:hover{background:#50e394}#yt{background:#ff5561;color:#2b0408}#yt:hover{background:#ff7580}
+@media(max-width:215px){.g.e{flex-direction:column}.g.e .b{flex:none;min-height:30px}.v{width:24px;height:24px;min-height:24px}.p>.f{flex-direction:column;align-items:flex-start}}</style></head><body><main class="w">
+<canvas id="c" role="img" aria-label="Tocadiscos con barras de sonido" style="touch-action:none;cursor:grab"></canvas>
+<div class="p"><div class="f"><div><div class="t" id="q"></div><div class="s nx" id="d">Toca o gira el disco</div></div><div class="g" id="k"></div></div>
+<div class="g e"><a class="b" id="sp" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a><a class="b" id="yt" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a></div></div></main><script src="pixel.js"></script><script>
+{
+if(/Mac/.test(navigator.platform)&&!(navigator.maxTouchPoints>1))$('#sp').href='https://johnxer07-dev.github.io/widgets-notion/abrir-spotify.html';
+const P=new Pantalla($('#c'),74,42,'#071320'),TE=[['Azul','#3f8cff','#c6dfff'],['Turquesa','#2fd6cf','#c4fff6'],['Mango','#ffab45','#ffe6b8']].map(t=>[t[0],rgb(t[1]),rgb(t[2]),t[1]]);
+let va='',te=0,son=!quieto,vel=son?1:0,an=0,br=son?1:0,mano=false,ua=0,pu=null,ch=[];const CX=20,CY=21,R=17.5,NB=11,al=Array(NB).fill(0),pk=Array(NB).fill(0);
+function dibuja(s,dt){
+  const[,c,cl]=TE[te];if(!mano){vel+=((son?1:0)-vel)*Math.min(1,dt*2.6);an+=vel*dt*3.5}br+=((son?1:0)-br)*Math.min(1,dt*3);
+  const pulso=Math.pow(Math.max(0,Math.sin(s*Math.PI*1.75)),6)*br;
+  P.todo((x,y)=>{const d=Math.hypot(x-CX,y-CY);return mix(rgb('#0e2540'),mix(rgb('#173a63'),c,.22),trama(x,y,lim(1.25-d/40)*(.5+.4*pulso)+y/120,6))});
+  for(let y=1;y<41;y++)for(let x=1;x<40;x++)if((x-20)**4/19**4+(y-21)**4/19.6**4<1)P.set(x,y,mix(rgb('#23415f'),rgb('#152d47'),trama(x,y,y/42,4)));
+  for(let y=-18;y<=18;y++)for(let x=-18;x<=18;x++){const r=Math.hypot(x,y);if(r>R)continue;const a=Math.atan2(y,x);let k;
+    if(r<1)k=rgb('#0b1a2b');else if(r<6.4){const g=((a-an)/Math.PI*3%2+2)%2;k=g<1?c:mix(c,cl,.55);if(r>5.4)k=cl;if(r<2.2)k=cl}
+    else{k=r%2<1?rgb('#0c121c'):rgb('#18263a');const b=Math.pow(Math.abs(Math.cos(a+.75)),14);k=mix(k,rgb('#8aa6cc'),b*.62);const m=((a-an)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if((m<.32||Math.abs(m-3.5)<.16||Math.abs(m-2.1)<.1)&&r>8&&r<16.5)k=mix(k,c,.62);if(r>16.6)k=mix(k,rgb('#43597c'),.5)}P.set(CX+x,CY+y,k)}
+  const t=.2+.8*br,gx=37,gy=5,ax=CX+6+(1-t)*13,ay=CY-6+(1-t)*3+(son?Math.sin(s*2)*.3:0);P.linea(gx,gy,gx+1,gy+10*t+3,rgb('#dfe9ff'));P.linea(gx+1,gy+10*t+3,ax+3,ay+4,rgb('#dfe9ff'));for(const[u,v]of[[2,3],[3,3],[2,4],[3,4],[1,5],[2,5]])P.set(ax+u,ay+v,cl);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(Math.abs(x)+Math.abs(y)<4)P.set(gx+x,gy+y,Math.abs(x)+Math.abs(y)<2?rgb('#ffffff'):rgb('#7f95bd'));
+  for(let i=0;i<NB;i++){const f=i/NB,o=(.5+.5*Math.sin(s*(5.2+i*1.37)+i*2.1))*(.45+.55*Math.abs(Math.sin(s*1.75*Math.PI/2+f*2.6)))*(1-f*.35)+pulso*(1-f)*.45;let ob=Math.max(.05+.03*Math.sin(s*1.5+i),lim(o)*br)*30+(mano?Math.min(1,Math.abs(vel)*.16)*22*(.4+azar(i+Math.floor(s*18))*.6):0);if(ch[i]){ob=Math.max(ob,ch[i]);ch[i]=Math.max(0,ch[i]-dt*40)}ob=Math.min(33,ob);al[i]+=(ob-al[i])*Math.min(1,dt*(ob>al[i]?22:9));pk[i]=Math.max(al[i],pk[i]-dt*14);
+    const x=42+i*2.8;for(let y=0;y<34;y++){const on=y<al[i];const k=on?mix(mix(rgb('#3fd2ff'),c,lim(y/18)),cl,lim((y-18)/14)):rgb('#173152');P.set(x,38-y,k,on?1:.55);P.set(x+1,38-y,mix(k,[0,0,20],on?.12:0),on?1:.55)}const q=38-Math.round(pk[i])-1;if(pk[i]>1){P.set(x,q,[255,255,255]);P.set(x+1,q,[255,255,255])}}
+  P.pinta()}
+function textos(){$('#q').textContent=va||'Elige dónde escuchar';[...$('#k').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===te))}
+TE.forEach((t,i)=>{const b=document.createElement('button');b.className='v';b.style.setProperty('background',t[3],'important');b.setAttribute('aria-label','Disco color '+t[0]);b.onclick=()=>{te=i;textos()};$('#k').append(b)});
+const cv=$('#c'),ang=(x,y)=>Math.atan2(y-CY,x-CX);
+cv.onpointerdown=e=>{const[x,y]=punto(cv,e,P);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(x>40){ch=Array(NB).fill(0).map((_,i)=>Math.max(0,34-Math.abs(i-(x-42)/2.8)*7));return}mano=true;pu=[x,y,0];ua=ang(x,y);vel=0};
+cv.onpointermove=e=>{const[x,y]=punto(cv,e,P);if(!mano){if(e.buttons&&x>40)ch=Array(NB).fill(0).map((_,i)=>Math.max(ch[i]||0,34-Math.abs(i-(x-42)/2.8)*7));return}let d=ang(x,y)-ua;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;an+=d;vel=d*8;ua+=d;pu[2]+=Math.abs(d)};
+const suelta=()=>{if(!mano)return;mano=false;if(pu[2]<.12){son=!son;textos()}};cv.onpointerup=suelta;cv.onpointercancel=suelta;
+$('#sp').onclick=$('#yt').onclick=e=>{son=true;va='Abriendo '+e.currentTarget.textContent;textos();setTimeout(()=>{va='';textos()},4000)};textos();anima(dibuja);
+}
+</script></body></html>
