@@ -1,0 +1,147 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Frase estoica del día</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#191919;overflow:hidden}
+figure{margin:0;width:100%;height:100%;background:#18232f;border-left:3px solid #3f8fd6;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-family:Georgia,"Times New Roman",serif}
+blockquote{margin:0;font-style:italic;line-height:1.4;color:#e9e7ec;text-wrap:pretty}
+figcaption{font-size:13px;line-height:1.35;color:#9fb1c4}figcaption b{display:block;font-weight:400;color:#7fc0f5}
+@media(max-width:200px){figure{padding:8px}figcaption{font-size:11px}}
+</style></head><body><figure><blockquote id="q"></blockquote><figcaption id="k"><b id="a"></b><span id="o"></span></figcaption></figure><script>
+/* Cada línea: obra|frase. Cambia sola cada día. Con ?lado=2 muestra otra frase distinta. */
+var MA=`2|Haz cada cosa como si fuera la última de tu vida.
+5|El alma se tiñe del color de sus pensamientos.
+4|Sé como el peñasco contra el que rompen las olas: sigue firme y la furia del agua se calma a su alrededor.
+6|La mejor venganza es no parecerte a quien te hizo daño.
+7|Que no te inquiete el futuro: llegarás a él con la misma razón que hoy usas para el presente.
+8|Si algo externo te duele, no es eso lo que te perturba, sino tu juicio sobre ello. Y ese juicio puedes borrarlo ahora.
+12|Si no es correcto, no lo hagas. Si no es verdad, no lo digas.
+5|Lo que estorba la acción la impulsa. Lo que cierra el camino se vuelve camino.
+10|Deja de hablar de cómo debe ser una buena persona y sé una.
+4|No actúes como si fueras a vivir diez mil años. Mientras vives, mientras puedas, sé bueno.
+3|Nunca consideres útil algo que te obligue a faltar a tu palabra o a perder el respeto por ti mismo.
+7|Mira dentro de ti. Ahí está la fuente del bien, y nunca se agota si no dejas de cavar.
+9|Hoy salí de todos mis problemas. Mejor dicho, los eché: no estaban afuera, sino en mis opiniones.
+6|Si alguien me demuestra que me equivoco, cambiaré con gusto: busco la verdad, que nunca dañó a nadie.
+11|¿Alguien me desprecia? Es asunto suyo. El mío es no hacer ni decir nada que merezca desprecio.
+5|Cuando despiertes sin ganas, recuerda: me levanto para hacer el trabajo de un ser humano.
+8|¿El pepino está amargo? Tíralo. ¿Hay zarzas en el camino? Rodéalas. Con eso basta.
+4|Quita la opinión y desaparece la queja de haber sido dañado.
+12|Practica incluso lo que no crees poder lograr.
+7|El arte de vivir se parece más a la lucha que a la danza: hay que estar firme ante los golpes repentinos.
+9|Quien hace daño se hace daño a sí mismo.
+2|Quien no atiende a los movimientos de su propia alma, por fuerza será infeliz.
+6|Es una vergüenza que el alma se rinda en esta vida cuando el cuerpo todavía no se rinde.
+4|No digas: qué desgracia que me pasara esto. Di: qué suerte que, habiéndome pasado, no me ha quebrado.
+8|Ordena tu vida acción por acción, y conténtate si cada una cumple su propósito.
+10|Si alguien se equivoca, enséñale con amabilidad y muéstrale su error.
+5|A nadie le sucede nada que no esté preparado por naturaleza para soportar.
+7|No pienses tanto en lo que te falta como en lo que ya tienes.
+12|Cada uno se ama a sí mismo más que a nadie, pero valora su propia opinión menos que la ajena.
+3|Hay que mantenerse en pie por uno mismo, no sostenido por otros.
+9|Perder no es otra cosa que cambiar.
+6|Cumplo con mi deber. Lo demás no me inquieta.
+4|La tranquilidad no es más que una mente bien ordenada.
+8|Recibe la prosperidad sin arrogancia y prepárate para soltarla.
+7|Vive cada día como si fuera el último: sin agitación, sin apatía y sin fingir.
+5|Si fallas, vuelve a empezar, y conténtate si la mayor parte de lo que haces es digna de un ser humano.
+12|No temas dejar de vivir. Teme no haber empezado nunca a vivir según la naturaleza.
+6|Lo que no es bueno para la colmena no es bueno para la abeja.
+4|El tiempo es un río de sucesos, una corriente violenta.
+9|Deja el error ajeno donde está.
+7|¿Temes el cambio? ¿Y qué puede suceder sin cambio?
+8|No te angusties imaginando tu vida entera.
+6|Si algo es posible para el ser humano, piensa que también está a tu alcance.
+3|No malgastes lo que te queda de vida pensando en los demás, salvo que sea por el bien común.
+7|Digan o hagan lo que quieran, yo debo ser bueno.
+9|También es injusto, muchas veces, quien deja de hacer algo, y no solo quien lo hace.
+6|Adáptate a las cosas que te tocaron, y ama de verdad a las personas que te tocaron.
+8|Cambiar de opinión y seguir a quien te corrige también es ser libre.
+4|El universo es cambio. La vida es opinión.
+7|Muy poco hace falta para vivir una vida feliz.
+10|Es poco lo que te queda de vida. Vive como en lo alto de una montaña.
+8|La mente libre de pasiones es una fortaleza.
+7|Es propio del ser humano amar incluso a quienes se equivocan.
+6|Asia y Europa son rincones del universo. Todo el presente es un punto en la eternidad.`;
+var EP=`q5|No nos perturban las cosas, sino las opiniones que tenemos sobre ellas.
+q8|No pidas que las cosas sucedan como quieres. Quiere que sucedan como suceden, y vivirás bien.
+d4|La libertad no se logra cumpliendo los deseos, sino eliminándolos.
+q1|Unas cosas dependen de nosotros y otras no.
+q33|Si alguien habla mal de ti, responde: «No conoce mis otros defectos; si no, no habría mencionado solo esos».
+d1|¿Qué habría sido de Hércules sin el león, la hidra y el jabalí?
+q19|Serás invencible si no entras en ningún combate cuya victoria no dependa de ti.
+q51|¿Qué maestro esperas todavía para empezar a corregirte? Ya no eres un niño, sino un adulto.
+d2|Lo temible no es el dolor ni la muerte, sino el miedo al dolor o a la muerte.
+q17|Eres actor en una obra. Te toca representar bien tu papel; elegirlo le toca a otro.
+q46|No te llames filósofo ni hables tanto de principios: actúa según ellos.
+d1|Tú sabes cuánto vales y a qué precio te vendes. Cada uno se vende a un precio distinto.
+q14|Quien quiera ser libre, que no desee ni evite nada que dependa de otros.
+d3|Antes de actuar, mira lo que viene antes y lo que viene después. Luego, actúa.
+q43|Todo tiene dos asas: por una se puede llevar, por la otra no.
+d4|Nuestros amos son quienes tienen poder sobre lo que amamos, odiamos o tememos.
+q11|Nunca digas de algo «lo perdí», sino «lo devolví».
+d2|Las cosas son indiferentes. El uso que haces de ellas, no.
+q20|No te ofende quien te insulta, sino tu opinión de que eso es una ofensa.
+d1|La materia del arte de vivir es la vida de cada uno.
+q15|Compórtate en la vida como en un banquete: si el plato llega a ti, sírvete con moderación; si pasa de largo, no lo detengas.
+d3|No por estar solo uno está en soledad, ni por estar entre muchos deja de estarlo.
+q33|Guarda silencio la mayor parte del tiempo, o di solo lo necesario y con pocas palabras.
+d1|Tengo que morir. ¿Acaso también tengo que morir lamentándome?
+q9|La enfermedad estorba al cuerpo, pero no a tu capacidad de elegir, a menos que tú quieras.
+d4|Es libre quien vive como quiere, sin que nadie pueda obligarlo ni impedírselo.
+d1|Envíame, Zeus, la dificultad que quieras: tengo los medios para honrarme con lo que suceda.
+d1|No digas que eres ateniense o corintio, sino ciudadano del mundo.`;
+var SE=`13|Sufrimos más en la imaginación que en la realidad.
+1|Nada es nuestro, Lucilio, salvo el tiempo.
+b1|No es que tengamos poco tiempo, sino que perdemos mucho.
+71|Si no sabes a qué puerto vas, ningún viento es bueno.
+104|No nos falta confianza porque las cosas sean difíciles; son difíciles porque nos falta confianza.
+p|Ningún árbol es firme y fuerte si el viento no lo sacude con frecuencia.
+101|Empieza ya a vivir, y cuenta cada día como una vida.
+2|No es pobre quien tiene poco, sino quien desea más.
+b9|El mayor obstáculo para vivir es la espera, que depende del mañana y pierde el hoy.
+i2|El mayor remedio contra la ira es la demora.
+98|Sufre más de lo necesario quien sufre antes de que sea necesario.
+37|Si quieres dominarlo todo, déjate gobernar por la razón.
+b7|Se necesita toda la vida para aprender a vivir.
+18|Es en tiempos de calma cuando el alma debe prepararse para los tiempos difíciles.
+28|Lo que debes cambiar es de alma, no de clima.
+1|Mientras postergamos, la vida pasa corriendo.
+b3|Temen todo como mortales y desean todo como inmortales.
+80|¿Qué necesitas para ser bueno? Quererlo.
+116|Es más fácil impedir que un vicio entre que hacerlo salir.
+7|Júntate con quienes te hagan mejor, y recibe a quienes tú puedas mejorar.
+78|El dolor es leve si la opinión no le añade nada.
+b7|No creas que alguien ha vivido mucho por sus canas o sus arrugas: no ha vivido mucho, ha existido mucho.
+53|¿Por qué nadie confiesa sus vicios? Porque todavía está atrapado en ellos.
+101|No postergues nada. Ajusta cada día tus cuentas con la vida.
+p|La adversidad no altera el ánimo de una persona valiente.
+2|Quien está en todas partes no está en ninguna.
+24|Es una tontería ser infeliz ahora porque quizá lo seas en el futuro.
+76|Sigue aprendiendo mientras te quede algo por saber; es decir, hasta el final de tu vida.
+b16|Muy breve y agitada es la vida de quien olvida el pasado, descuida el presente y teme el futuro.
+47|Trata a quien está por debajo de ti como quisieras que te tratara quien está por encima.
+107|Lo que no puedes corregir, lo mejor es soportarlo.
+91|Nacemos desiguales; morimos iguales.
+16|Las necesidades de la naturaleza son pequeñas; las de la opinión no tienen límite.
+i3|La mayoría de las cosas que nos enfurecen son ofensas, no daños.
+50|Aprender la virtud es desaprender los vicios.
+98|Desdichada es el alma angustiada por el futuro: es infeliz antes de la infelicidad.
+23|La base de una mente sana es no alegrarse con cosas vanas.
+b3|Viven como si fueran a vivir siempre; nunca piensan en su fragilidad.
+26|No sabes dónde te espera la muerte: espérala tú en todas partes.
+3|Piensa mucho si debes aceptar a alguien como amigo. Una vez decidido, recíbelo con todo el corazón.
+123|La gloria es algo vacío y pasajero, más ligero que el aire.
+42|Nada nos parece más barato que nosotros mismos.
+7|Los hombres, mientras enseñan, aprenden.
+41|Dios está cerca de ti, está contigo, está dentro de ti.
+t|En cualquier situación encontrarás alivio, si prefieres tomar los males a la ligera antes que odiarlos.`;
+var R=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
+function L(t,f){return t.split("\n").map(function(l){var i=l.indexOf("|");return f(l.slice(0,i),l.slice(i+1))})}
+var A=L(MA,function(r,x){return[x,"Marco Aurelio","Meditaciones, libro "+R[r]]});
+var B=L(EP,function(r,x){return[x,"Epicteto",r[0]==="q"?"Enquiridión, "+r.slice(1):"Disertaciones, libro "+R[r[1]]]});
+var C=L(SE,function(r,x){var o=r[0]==="b"?"Sobre la brevedad de la vida, "+R[r.slice(1)]:r==="p"?"Sobre la providencia":r==="t"?"Sobre la tranquilidad del alma":r[0]==="i"?"Sobre la ira, libro "+R[r[1]]:"Cartas a Lucilio, "+r;return[x,"Séneca",o]});
+var F=[],T=A.length+B.length+C.length,G=[A,B,C],U=[0,0,0];
+while(F.length<T){var m=0,v=9;for(var j=0;j<3;j++){var z=(U[j]+.5)/G[j].length;if(U[j]<G[j].length&&z<v){v=z;m=j}}F.push(G[m][U[m]++])}
+var $=function(i){return document.getElementById(i)},last=-1,lado=/lado=2/.test(location.search)?Math.floor(F.length/2):0;
+function fit(){var q=$("q"),k=$("k"),s=17;q.style.fontSize=s+"px";while(q.offsetHeight+k.offsetHeight+30>innerHeight&&s>10){s-=.5;q.style.fontSize=s+"px"}}
+function show(){var d=new Date(),n=(Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)+lado)%F.length;if(n===last)return;last=n;var x=F[n];$("q").textContent=/«/.test(x[0])?"“"+x[0]+"”":"«"+x[0]+"»";$("a").textContent=x[1];$("o").textContent=x[2];fit()}
+show();setInterval(show,60000);addEventListener("resize",fit);document.addEventListener("visibilitychange",show);
+</script></body></html>
