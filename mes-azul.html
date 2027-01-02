@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mi mes</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="pixel.css"><style>:root{--bg:#0e1a2e;--tx:#eef6ff;--sf:#9db5d4;--bt:#1b304e;--bh:#264468;--ac:#4cc9f0;--at:#04202e}#n{width:98px;flex:none}.p>.f{justify-content:flex-start;gap:12px}@media(max-width:215px){.p>.f{flex-direction:column;align-items:flex-start;gap:6px}#n{width:92px}}</style></head><body><main class="w">
-<canvas id="c" role="img" aria-label="Reloj de arena con el tiempo que queda del mes y sus días" style="cursor:pointer"></canvas>
+<canvas id="c" role="img" aria-label="Vela que se consume con el tiempo que queda del mes y sus días" style="cursor:pointer"></canvas>
 <div class="p"><div class="f"><canvas id="n" role="img"></canvas><div><div class="t" id="q"></div><div class="s" id="d"></div></div></div><canvas id="z" aria-hidden="true"></canvas>
 <div class="g" id="g"><button data-m="0">%</button><button data-m="1">Días</button><button data-m="2">Horas</button></div></div></main><script src="pixel.js"></script><script>
 {
@@ -12,13 +12,14 @@ function dibuja(s,dt){
   const{a,i,q,n}=lapso(),k=rgb('#25bfe0'),f0=rgb('#0b1b34'),f1=rgb('#1d4270');
   P.todo((x,y)=>mix(f0,f1,trama(x,y,Math.pow(y/40,1.5)+.08*Math.sin(x*.2+s*.6),7)));
   for(let j=0;j<16;j++){const v=2+azar(j)*4,y=39-((azar(j+9)*39+(quieto?0:s*v))%40),x=azar(j+4)*74+Math.sin(s*.8+j)*1.4;P.set(x,y,mix(pal(azar(j+30)),[255,255,255],.25),.12+.4*azar(j+2)*(y/40))}
-  const MA=rgb('#a9c6e6'),MB=rgb('#35587f'),mv=golpe>0?Math.sin(s*42)*golpe*1.3:0;golpe=Math.max(0,golpe-dt*2.4);
-  for(let x=-13;x<=13;x++)for(const[y,o]of[[2,0],[3,0],[4,1],[36,1],[37,0],[38,0]])if(Math.abs(x)<=13-o)P.set(CX+x+mv,y,mix(MA,MB,trama(x+20,y,(x+13)/26,4)*.8+(y%35===3?.2:0)));
-  for(let y=5;y<=35;y++){const m=media(y);for(let x=-12;x<=12;x++){const d=Math.abs(x);if(d<m-.5)P.set(CX+x+mv,y,mix(f0,[180,200,255],.13));else if(d<m+.6)P.set(CX+x+mv,y,x<0?rgb('#e6eeff'):rgb('#9aa6d8'),.85)}}
-  const col=(x,y)=>{const g=pal((y-6)/29);return mix(mix(g,[255,245,255],azar(x*3.7+y*9.1)*.34),mix(g,[30,14,70],.5),lim((x+6)/22)*.7)};
-  const nt=Math.round(arr.length*q),nb=Math.round(aba.length*(1-q));for(let j=0;j<nt;j++)P.set(CX+arr[j][0]+mv,arr[j][1],col(arr[j][0],arr[j][1]));for(let j=0;j<nb;j++)P.set(CX+aba[j][0]+mv,aba[j][1],col(aba[j][0],aba[j][1]));
-  const tope=nb?Math.min(...aba.slice(Math.max(0,nb-14),nb).map(c=>c[1])):35;if(q>0)for(let y=CY-1;y<tope+1;y++)if(quieto||((y*3-Math.floor(s*26))%5+5)%5<3)P.set(CX+mv+(y>CY+4&&azar(y+Math.floor(s*9))>.85?1:0),y,mix(k,[255,250,220],.45));
-  for(const y of[8,9,10,11])P.set(CX-8+mv,y,[255,255,255],.55);for(const y of[29,30,31])P.set(CX-9+mv,y,[255,255,255],.45);
+  golpe=Math.max(0,golpe-dt*2.4);
+  {const H=Math.round(3+19*q),by=34,ty=by-H,fl=quieto?0:Math.sin(s*9)*.5+Math.sin(s*5.3)*.5,fz=1-golpe*.5,fx=CX+fl*.6+golpe*Math.sin(s*30)*2;
+  for(let y=0;y<40;y++)for(let x=0;x<36;x++){const d=Math.hypot(x-CX,y-(ty-5));if(d<17)P.set(x,y,rgb('#ffb35c'),.34*Math.pow(1-d/17,1.5)*(1+fl*.08))}
+  for(let y=ty;y<by;y++)for(let x=-5;x<=5;x++){const t=(x+5)/10,lu=lim(1-(y-ty)/12);P.set(CX+x,y,mix(mix(rgb('#eef4ff'),rgb('#5b7dad'),t*.85),rgb('#ffcf8a'),lu*.5))}
+  for(const[x,l]of[[-5,6],[-2,3],[3,8],[5,4]])for(let v=0;v<Math.min(l,H-1);v++)P.set(CX+x+(Math.abs(x)===5?Math.sign(x):0),ty+v,mix(rgb('#ffffff'),rgb('#ffd9a0'),.35));
+  for(let x=-11;x<=11;x++)for(let y=0;y<3;y++)if(Math.abs(x)<=11-y*2)P.set(CX+x,by+y,mix(rgb('#a9c6e6'),rgb('#35587f'),(x+11)/22));
+  P.set(CX,ty-1,rgb('#2a1a10'));P.set(CX,ty-2,rgb('#2a1a10'));
+  for(let y=0;y<9;y++){const w=(y<2?1.1+y*.9:y<5?2.9-(y-2)*.45:1.5-(y-5)*.42)*fz;for(let x=-3;x<=3;x++)if(Math.abs(x)<=w)P.set(fx*(y/9)+CX*(1-y/9)+x,ty-2-y,y<3&&Math.abs(x)<1.2?[255,252,225]:mix(rgb('#ffd35a'),rgb('#ff7a2e'),lim(y/8+Math.abs(x)*.14)))}}
   gr=gr.filter(g=>g.v<1.1);for(const g of gr){g.v+=dt;g.x+=g.a*dt;g.y+=g.b*dt;g.b+=60*dt;P.set(g.x,g.y,mix(k,[255,255,230],.4),1-g.v)}
   const p=(i.getDay()+6)%7,h=a.getDate();for(let d=1;d<=n;d++){const c=p+d-1,x=39+(c%7)*5,y=5+Math.floor(c/7)*5.4,kd=pal((d-1)/(n-1));let o=d<h?mix(f0,kd,.2):mix(kd,[255,255,255],d===h?(quieto?.6:.4+.4*Math.sin(s*5)):0);if(sel===d)o=[255,255,255];for(let u=0;u<4;u++)for(let v=0;v<4;v++){if(d===h&&!sel){const fr=(a.getHours()*60+a.getMinutes())/1440;if((v*4+u+.5)/16<fr){P.set(x+u,y+v,mix(f0,kd,.35));continue}}P.set(x+u,y+v,v===3||u===3?mix(o,f0,.26):o)}}
   P.pinta();contador(s)}
